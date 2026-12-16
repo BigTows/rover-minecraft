@@ -3,5 +3,7 @@
     "item.rover.rover": "Ровер",
     "item.rover.rover_spawn_egg": "Яйцо призыва ровера",
     "message.rover.stay": "Ровер ждёт здесь",
-    "message.rover.follow": "Ровер едет за тобой"
+    "message.rover.follow": "Ровер едет за тобой",
+    "advancement.rover.get_rover.title": "Автономный друг",
+    "advancement.rover.get_rover.description": "Обзаведитесь собственным ровером"
 }

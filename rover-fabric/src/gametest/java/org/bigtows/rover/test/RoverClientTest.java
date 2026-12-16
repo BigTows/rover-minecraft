@@ -1,6 +1,7 @@
 package org.bigtows.rover.test;
 
 import org.bigtows.rover.core.RoverMotion;
+import org.bigtows.rover.common.RoverContent;
 import org.bigtows.rover.common.RoverEntity;
 import org.bigtows.rover.fabric.RoverMod;
 import java.util.List;
@@ -12,14 +13,22 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -175,6 +184,24 @@ public final class RoverClientTest implements FabricClientGameTest {
             check(onServer(server, rover -> rover.isTame() && rover.getOwner() instanceof ServerPlayer), "placed rover has an owner");
             check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "placing uses the item up");
             context.takeScreenshot("7-placed");
+
+            // The same recipe in a real crafting table; docs/recipe.png is cropped from this screenshot.
+            server.runCommand("setblock 2 " + GROUND + " -20 crafting_table");
+            server.runOnServer(s -> {
+                ServerPlayer player = player(s);
+                player.openMenu(new SimpleMenuProvider((id, inventory, viewer) -> new CraftingMenu(id, inventory,
+                        ContainerLevelAccess.create(s.overworld(), new BlockPos(2, GROUND, -20))),
+                        Component.translatable("container.crafting")));
+                Item[] grid = {Items.IRON_INGOT, Items.REDSTONE, Items.IRON_INGOT, Items.IRON_INGOT, Items.CHEST,
+                        Items.IRON_INGOT, Items.IRON_INGOT, Items.MINECART, Items.IRON_INGOT};
+                for (int i = 0; i < grid.length; i++) {
+                    player.containerMenu.getSlot(i + 1).set(new ItemStack(grid[i]));
+                }
+            });
+            context.waitForScreen(CraftingScreen.class);
+            context.waitTicks(10);
+            check(server.computeOnServer(s -> player(s).containerMenu.getSlot(0).getItem().is(RoverMod.ROVER_ITEM)), "crafting table offers the rover");
+            context.takeScreenshot("8-recipe");
         }
     }
 
@@ -191,9 +218,15 @@ public final class RoverClientTest implements FabricClientGameTest {
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             check(rover.isTame() && rover.isOwnedBy(player), "iron ingots tame the rover");
+            check(hasAdvancement(player, RoverContent.id("get_rover")), "grants its own advancement");
+            check(!hasAdvancement(player, Identifier.withDefaultNamespace("husbandry/tame_an_animal")), "does not count as a pet");
             check(!rover.isOrderedToSit(), "is ready to follow right after taming");
             rover.setOrderedToSit(true); // keeps it in front of the camera for the next steps
         });
+    }
+
+    private static boolean hasAdvancement(ServerPlayer player, Identifier id) {
+        return player.getAdvancements().getOrStartProgress(player.level().getServer().getAdvancements().get(id)).isDone();
     }
 
     private static RoverMotion clientMotion(ClientGameTestContext context) {

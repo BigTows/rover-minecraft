@@ -5,12 +5,14 @@ import org.bigtows.rover.core.RoverMotion;
 import org.bigtows.rover.core.RoverTuning;
 import org.bigtows.rover.core.SwimTracker;
 import java.util.EnumSet;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
@@ -135,6 +137,19 @@ public class RoverEntity extends TamableAnimal implements GeoEntity {
             level().broadcastEntityEvent(this, (byte) 7);
         } else {
             level().broadcastEntityEvent(this, (byte) 6);
+        }
+    }
+
+    /** Replaces the vanilla version, which would grant the pet advancement "Best Friends Forever". */
+    @Override
+    public void tame(Player player) {
+        setTame(true, true);
+        setOwner(player);
+        if (player instanceof ServerPlayer owner) {
+            AdvancementHolder advancement = owner.level().getServer().getAdvancements().get(RoverContent.id("get_rover"));
+            if (advancement != null) {
+                owner.getAdvancements().award(advancement, "got_rover");
+            }
         }
     }
 

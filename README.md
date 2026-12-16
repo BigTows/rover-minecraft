@@ -18,11 +18,7 @@ The rover never fights: it drives away when hit.
 
 Rovers do not spawn in the world. Craft one and put it down, it is yours right away:
 
-| | | |
-|---|---|---|
-| Iron ingot | Redstone | Iron ingot |
-| Iron ingot | Chest | Iron ingot |
-| Iron ingot | Minecart | Iron ingot |
+![Crafting recipe: iron ingots on both sides, redstone, chest and minecart down the middle](docs/recipe.png)
 
 In creative there is also a spawn egg, which makes a wild rover.
 
