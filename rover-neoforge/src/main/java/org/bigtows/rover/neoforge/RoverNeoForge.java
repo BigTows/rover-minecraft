@@ -20,6 +20,8 @@ public final class RoverNeoForge {
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoverEntity>> ROVER =
             ENTITIES.register(RoverContent.ROVER_KEY.identifier().getPath(), RoverContent::createEntityType);
+    public static final DeferredHolder<Item, Item> ROVER_ITEM =
+            ITEMS.register(RoverContent.ITEM_KEY.identifier().getPath(), () -> RoverContent.createItem(ROVER));
     public static final DeferredHolder<Item, Item> ROVER_SPAWN_EGG =
             ITEMS.register(RoverContent.SPAWN_EGG_KEY.identifier().getPath(), () -> RoverContent.createSpawnEgg(ROVER.get()));
 
@@ -30,6 +32,8 @@ public final class RoverNeoForge {
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
             if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
                 event.accept(ROVER_SPAWN_EGG.get());
+            } else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                event.accept(ROVER_ITEM.get());
             }
         });
     }

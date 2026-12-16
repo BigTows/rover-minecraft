@@ -14,7 +14,17 @@ A tameable delivery rover for Minecraft 1.21.11 (Fabric and NeoForge). It follow
 | Right click with an iron ingot | Repair a damaged rover |
 | Music from a jukebox nearby | It dances |
 
-The rover never fights: it drives away when hit. Get one with the spawn egg or `/summon rover:rover`.
+The rover never fights: it drives away when hit.
+
+Rovers do not spawn in the world. Craft one and put it down, it is yours right away:
+
+| | | |
+|---|---|---|
+| Iron ingot | Redstone | Iron ingot |
+| Iron ingot | Chest | Iron ingot |
+| Iron ingot | Minecart | Iron ingot |
+
+In creative there is also a spawn egg, which makes a wild rover.
 
 Requires [GeckoLib](https://modrinth.com/mod/geckolib), plus [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric.
 

@@ -3,6 +3,7 @@ package org.bigtows.rover.test;
 import org.bigtows.rover.core.RoverMotion;
 import org.bigtows.rover.common.RoverEntity;
 import org.bigtows.rover.fabric.RoverMod;
+import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -21,6 +22,8 @@ import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -152,6 +155,26 @@ public final class RoverClientTest implements FabricClientGameTest {
                     .getEntitiesOfClass(ItemEntity.class, AABB.ofSize(player(s).position(), 30, 30, 30)).stream()
                     .filter(item -> item.getItem().is(Items.DIAMOND)).mapToInt(item -> item.getItem().getCount()).sum());
             check(diamonds == 7, "drops cargo exactly once, got " + diamonds);
+
+            // A crafted rover belongs to whoever puts it down.
+            server.runOnServer(s -> {
+                ItemStack iron = new ItemStack(Items.IRON_INGOT);
+                CraftingInput grid = CraftingInput.of(3, 3, List.of(
+                        iron, new ItemStack(Items.REDSTONE), iron,
+                        iron, new ItemStack(Items.CHEST), iron,
+                        iron, new ItemStack(Items.MINECART), iron));
+                ItemStack crafted = s.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, s.overworld())
+                        .map(recipe -> recipe.value().assemble(grid, s.registryAccess())).orElse(ItemStack.EMPTY);
+                check(crafted.is(RoverMod.ROVER_ITEM), "recipe makes a rover, got " + crafted);
+                player(s).setItemInHand(InteractionHand.MAIN_HAND, crafted);
+            });
+            server.runCommand("tp @a 0.5 " + GROUND + " -20.5 0 40");
+            context.waitTicks(25);
+            context.getInput().pressKey(options -> options.keyUse);
+            context.waitTicks(5);
+            check(onServer(server, rover -> rover.isTame() && rover.getOwner() instanceof ServerPlayer), "placed rover has an owner");
+            check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "placing uses the item up");
+            context.takeScreenshot("7-placed");
         }
     }
 

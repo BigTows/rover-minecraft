@@ -1,5 +1,6 @@
 package org.bigtows.rover.common;
 
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +14,7 @@ public final class RoverContent {
     public static final String MOD_ID = "rover";
 
     public static final ResourceKey<EntityType<?>> ROVER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("rover"));
+    public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("rover"));
     public static final ResourceKey<Item> SPAWN_EGG_KEY = ResourceKey.create(Registries.ITEM, id("rover_spawn_egg"));
 
     private RoverContent() {
@@ -28,6 +30,10 @@ public final class RoverContent {
                 .eyeHeight(0.7F)
                 .clientTrackingRange(10)
                 .build(ROVER_KEY);
+    }
+
+    public static RoverItem createItem(Supplier<EntityType<RoverEntity>> rover) {
+        return new RoverItem(new Item.Properties().setId(ITEM_KEY).stacksTo(1), rover);
     }
 
     public static SpawnEggItem createSpawnEgg(EntityType<RoverEntity> rover) {
