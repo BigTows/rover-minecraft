@@ -1,5 +1,9 @@
 # Ya.Rover
 
+[![Modrinth](https://img.shields.io/badge/Modrinth-Ya.Rover-00AF5C?logo=modrinth&logoColor=white)](https://modrinth.com/mod/ya.rover)
+[![Build](https://github.com/BigTows/ya.rover-minecraft/actions/workflows/build.yml/badge.svg)](https://github.com/BigTows/ya.rover-minecraft/actions/workflows/build.yml)
+![AI-generated: code, model and textures](https://img.shields.io/badge/AI--generated-code%2C%20model%2C%20textures-8A63D2)
+
 A tameable delivery rover for Minecraft 1.21.11 (Fabric and NeoForge). It follows you, swims with folded wheels and carries your stuff.
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Yandex. The Yandex name and logo belong to their owner and are not covered by this project's license.
