@@ -1,4 +1,4 @@
-# Rover
+# Ya.Rover
 
 A tameable delivery rover for Minecraft 1.21.11 (Fabric and NeoForge). It follows you, swims with folded wheels and carries your stuff.
 
@@ -45,4 +45,4 @@ Run Gradle on JDK 25.
 1. Set `mod_version` in `gradle.properties` and commit.
 2. Push a matching tag, such as `v0.1.0`.
 
-The release workflow attaches both jars to a GitHub release. It also uploads them to Modrinth once `modrinth_slug` is set in `gradle.properties` and the repository has a `MODRINTH_TOKEN` secret.
+The release workflow attaches both jars to a GitHub release. It also uploads them to [Modrinth](https://modrinth.com/project/ya.rover), which needs the `MODRINTH_TOKEN` repository secret.

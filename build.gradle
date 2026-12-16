@@ -52,7 +52,7 @@ configure([project(':rover-fabric'), project(':rover-neoforge')]) {
             token = providers.environmentVariable('MODRINTH_TOKEN')
             projectId = rootProject.modrinth_slug
             versionNumber = "${rootProject.mod_version}+${rootProject.minecraft_version}-${loader}"
-            versionName = "Rover ${rootProject.mod_version} (${loader == 'fabric' ? 'Fabric' : 'NeoForge'} ${rootProject.minecraft_version})"
+            versionName = "Ya.Rover ${rootProject.mod_version} (${loader == 'fabric' ? 'Fabric' : 'NeoForge'} ${rootProject.minecraft_version})"
             versionType = 'beta'
             gameVersions = [rootProject.minecraft_version]
             loaders = [loader]

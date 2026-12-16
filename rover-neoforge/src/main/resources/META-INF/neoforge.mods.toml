@@ -5,7 +5,7 @@ license = "MIT"
 [[mods]]
 modId = "rover"
 version = "${version}"
-displayName = "Rover"
+displayName = "Ya.Rover"
 description = "A tameable delivery rover that follows you, swims and carries your stuff. Unofficial fan project, not affiliated with Yandex."
 
 [[dependencies.rover]]
