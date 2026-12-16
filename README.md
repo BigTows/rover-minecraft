@@ -1,0 +1,42 @@
+# Rover
+
+A tameable delivery rover for Minecraft 1.21.11 (Fabric and NeoForge). It follows you, swims with folded wheels and carries your stuff.
+
+> Unofficial fan project. Not affiliated with, endorsed by or sponsored by Yandex. The Yandex name and logo belong to their owner and are not covered by this project's license.
+
+## In game
+
+| Action | Result |
+|---|---|
+| Right click a wild rover with an iron ingot | Tame it (1 in 3 chance) |
+| Right click | Open the trunk, 27 slots |
+| Sneak + right click | Wait here / follow me |
+| Right click with an iron ingot | Repair a damaged rover |
+| Music from a jukebox nearby | It dances |
+
+The rover never fights: it drives away when hit. Get one with the spawn egg or `/summon rover:rover`.
+
+Requires [GeckoLib](https://modrinth.com/mod/geckolib), plus [Fabric API](https://modrinth.com/mod/fabric-api) on Fabric.
+
+## Development
+
+Run Gradle on JDK 25.
+
+| Command | What it does |
+|---|---|
+| `./gradlew build` | Build both jars and run the rule tests |
+| `./gradlew :rover-fabric:runClient`, `:rover-neoforge:runClient` | Start the game with the mod |
+| `./gradlew :rover-fabric:runClientGameTest` | Full playthrough in a real client |
+| `./gradlew :rover-neoforge:runSmoke` | Short in-game check on NeoForge |
+
+- `model/`: Blockbench geometry and animations, packed into both jars
+- `rover-core/`: rules without Minecraft classes
+- `rover-common/`: the mob, its trunk and renderer
+- `rover-fabric/`, `rover-neoforge/`: loader entry points
+
+## Release
+
+1. Set `mod_version` in `gradle.properties` and commit.
+2. Push a matching tag, such as `v0.1.0`.
+
+The release workflow attaches both jars to a GitHub release. It also uploads them to Modrinth once `modrinth_slug` is set in `gradle.properties` and the repository has a `MODRINTH_TOKEN` secret.

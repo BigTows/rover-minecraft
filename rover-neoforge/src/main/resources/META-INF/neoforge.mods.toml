@@ -1,0 +1,30 @@
+modLoader = "javafml"
+loaderVersion = "*"
+license = "MIT"
+
+[[mods]]
+modId = "rover"
+version = "${version}"
+displayName = "Rover"
+description = "A tameable delivery rover that follows you, swims and carries your stuff. Unofficial fan project, not affiliated with Yandex."
+
+[[dependencies.rover]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rover]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.rover]]
+modId = "geckolib"
+type = "required"
+versionRange = "[${geckolib},)"
+ordering = "AFTER"
+side = "BOTH"

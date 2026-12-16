@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "rover-test",
+  "version": "1.0.0",
+  "name": "Rover tests",
+  "environment": "*",
+  "entrypoints": { "fabric-client-gametest": ["org.bigtows.rover.test.RoverClientTest"] },
+  "depends": { "rover": "*" }
+}

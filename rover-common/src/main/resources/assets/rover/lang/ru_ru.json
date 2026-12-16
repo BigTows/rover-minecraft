@@ -1,0 +1,6 @@
+{
+    "entity.rover.rover": "Ровер",
+    "item.rover.rover_spawn_egg": "Яйцо призыва ровера",
+    "message.rover.stay": "Ровер ждёт здесь",
+    "message.rover.follow": "Ровер едет за тобой"
+}

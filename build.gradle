@@ -1,0 +1,68 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+
+    group = 'org.bigtows.rover'
+    version = rootProject.mod_version
+
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'GeckoLib'
+            url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+            content { includeGroup 'software.bernie.geckolib' }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+}
+
+// model/ is the only copy of the Blockbench exports; GeckoLib wants them at these paths inside the jar.
+configure([project(':rover-fabric'), project(':rover-neoforge')]) {
+    tasks.named('processResources') {
+        from(rootProject.file('model')) {
+            include '*.geo.json'
+            into 'assets/rover/geckolib/models/entity'
+        }
+        from(rootProject.file('model')) {
+            include '*.animation.json'
+            into 'assets/rover/geckolib/animations/entity'
+        }
+    }
+}
+
+// Uploads to Modrinth; used by .github/workflows/release.yml. -PmodrinthDryRun prints the request instead.
+[fabric: ':rover-fabric', neoforge: ':rover-neoforge'].each { loader, path ->
+    project(path) {
+        apply plugin: 'com.modrinth.minotaur'
+
+        tasks.withType(Jar).configureEach {
+            from(rootProject.file('LICENSE'))
+        }
+
+        modrinth {
+            token = providers.environmentVariable('MODRINTH_TOKEN')
+            projectId = rootProject.modrinth_slug
+            versionNumber = "${rootProject.mod_version}+${rootProject.minecraft_version}-${loader}"
+            versionName = "Rover ${rootProject.mod_version} (${loader == 'fabric' ? 'Fabric' : 'NeoForge'} ${rootProject.minecraft_version})"
+            versionType = 'beta'
+            gameVersions = [rootProject.minecraft_version]
+            loaders = [loader]
+            debugMode = providers.gradleProperty('modrinthDryRun').isPresent()
+            dependencies {
+                required.project 'geckolib'
+                if (loader == 'fabric') {
+                    required.project 'fabric-api'
+                }
+            }
+        }
+    }
+}

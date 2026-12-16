@@ -1,0 +1,11 @@
+// Shared Minecraft code. Compiled here only to prove it needs no loader; the loaders include its sources.
+apply plugin: 'net.neoforged.moddev'
+
+neoForge {
+    neoFormVersion = rootProject.neoform_version
+}
+
+dependencies {
+    implementation project(':rover-core')
+    compileOnly "software.bernie.geckolib:geckolib-common-${rootProject.minecraft_version}:${rootProject.geckolib_version}"
+}

@@ -1,0 +1,63 @@
+apply plugin: 'net.neoforged.moddev'
+
+def common = project(':rover-common').projectDir
+sourceSets {
+    main {
+        java.srcDir "${common}/src/main/java"
+        resources.srcDir "${common}/src/main/resources"
+    }
+    // In-game check: ./gradlew :rover-neoforge:runSmoke (opens a Minecraft window)
+    smoke {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+dependencies {
+    implementation project(':rover-core')
+    implementation "software.bernie.geckolib:geckolib-neoforge-${rootProject.minecraft_version}:${rootProject.geckolib_version}"
+}
+
+neoForge {
+    version = rootProject.neoforge_version
+    addModdingDependenciesTo sourceSets.smoke
+
+    mods {
+        rover {
+            sourceSet sourceSets.main
+            sourceSet project(':rover-core').sourceSets.main
+        }
+        roverSmoke {
+            sourceSet sourceSets.smoke
+        }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.rover]
+            // Same fixed name as on Fabric, so tamed rovers keep their owner.
+            programArguments.addAll '--username', 'Player8'
+        }
+        smoke {
+            client()
+            sourceSet = sourceSets.smoke
+            loadedMods = [mods.rover, mods.roverSmoke]
+            gameDirectory = layout.buildDirectory.dir('run/smoke')
+        }
+    }
+}
+
+jar {
+    from project(':rover-core').sourceSets.main.output
+}
+
+processResources {
+    def props = [version: project.version, minecraft: rootProject.minecraft_version,
+                 neoforge: rootProject.neoforge_version, geckolib: rootProject.geckolib_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+
+modrinth {
+    uploadFile = tasks.named('jar')
+}

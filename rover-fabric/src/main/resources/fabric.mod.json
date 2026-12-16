@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "rover",
+  "version": "${version}",
+  "name": "Rover",
+  "description": "A tameable delivery rover that follows you, swims and carries your stuff. Unofficial fan project, not affiliated with Yandex.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["org.bigtows.rover.fabric.RoverMod"],
+    "client": ["org.bigtows.rover.fabric.client.RoverClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "~${minecraft}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "geckolib": ">=${geckolib}"
+  }
+}
