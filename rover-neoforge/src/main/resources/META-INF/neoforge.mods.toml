@@ -11,7 +11,7 @@ description = "A tameable delivery rover that follows you, swims and carries you
 [[dependencies.rover]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge},)"
+versionRange = "[${forge},)"
 ordering = "NONE"
 side = "BOTH"
 

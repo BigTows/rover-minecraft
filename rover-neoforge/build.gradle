@@ -1,11 +1,7 @@
 apply plugin: 'net.neoforged.moddev'
 
-def common = project(':rover-common').projectDir
+def target = gradle.ext.target
 sourceSets {
-    main {
-        java.srcDir "${common}/src/main/java"
-        resources.srcDir "${common}/src/main/resources"
-    }
     // In-game check: ./gradlew :rover-neoforge:runSmoke (opens a Minecraft window)
     smoke {
         compileClasspath += main.output + main.compileClasspath
@@ -15,11 +11,11 @@ sourceSets {
 
 dependencies {
     implementation project(':rover-core')
-    implementation "software.bernie.geckolib:geckolib-neoforge-${rootProject.minecraft_version}:${rootProject.geckolib_version}"
+    implementation "${target.geckolib_group}:geckolib-neoforge-${target.mc}:${target.geckolib}"
 }
 
 neoForge {
-    version = rootProject.neoforge_version
+    version = target.forge
     addModdingDependenciesTo sourceSets.smoke
 
     mods {
@@ -49,13 +45,6 @@ neoForge {
 
 jar {
     from project(':rover-core').sourceSets.main.output
-}
-
-processResources {
-    def props = [version: project.version, minecraft: rootProject.minecraft_version,
-                 neoforge: rootProject.neoforge_version, geckolib: rootProject.geckolib_version]
-    inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') { expand props }
 }
 
 modrinth {
