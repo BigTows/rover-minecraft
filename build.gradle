@@ -15,7 +15,14 @@ subprojects {
     version = rootProject.mod_version
 
     repositories {
-        mavenCentral()
+        mavenCentral {
+            content {
+                // Not hosted there. Asking anyway made Central answer CI with 429 Too Many Requests.
+                excludeGroupByRegex(/net\.(fabricmc|neoforged|minecraftforge)(\..*)?/)
+                excludeGroupByRegex(/(com\.geckolib|software\.bernie|com\.eliotlash|com\.mojang)(\..*)?/)
+                excludeGroup 'net.minecraft'
+            }
+        }
         maven {
             name = 'GeckoLib'
             url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'

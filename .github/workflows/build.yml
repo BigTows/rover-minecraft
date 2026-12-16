@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 2 # more at once gets rate limited by Maven Central
       matrix:
         mc: ['1.20.1', '1.21.1', '1.21.11', '26.2', '26.3']
     steps:
