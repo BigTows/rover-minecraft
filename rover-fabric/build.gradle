@@ -23,6 +23,11 @@ loom {
             // Random dev names change the player UUID, and tamed rovers would lose their owner.
             programArgs '--username', 'Player8'
         }
+        smoke {
+            client()
+            source sourceSets.smoke
+            runDir 'build/run/smoke'
+        }
     }
 }
 

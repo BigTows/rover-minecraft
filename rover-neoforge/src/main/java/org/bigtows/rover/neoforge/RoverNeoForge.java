@@ -19,11 +19,11 @@ public final class RoverNeoForge {
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, RoverContent.MOD_ID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoverEntity>> ROVER =
-            ENTITIES.register(RoverContent.ROVER_KEY.identifier().getPath(), RoverContent::createEntityType);
+            ENTITIES.register(RoverContent.ROVER, RoverContent::createEntityType);
     public static final DeferredHolder<Item, Item> ROVER_ITEM =
-            ITEMS.register(RoverContent.ITEM_KEY.identifier().getPath(), () -> RoverContent.createItem(ROVER));
+            ITEMS.register(RoverContent.ROVER, () -> RoverContent.createItem(ROVER));
     public static final DeferredHolder<Item, Item> ROVER_SPAWN_EGG =
-            ITEMS.register(RoverContent.SPAWN_EGG_KEY.identifier().getPath(), () -> RoverContent.createSpawnEgg(ROVER.get()));
+            ITEMS.register(RoverContent.SPAWN_EGG, () -> RoverContent.createSpawnEgg(ROVER.get()));
 
     public RoverNeoForge(IEventBus modBus) {
         ENTITIES.register(modBus);

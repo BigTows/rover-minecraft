@@ -12,10 +12,12 @@ import net.minecraft.world.item.SpawnEggItem;
 /** Definitions shared by the loaders; each loader registers them at the moment it allows. */
 public final class RoverContent {
     public static final String MOD_ID = "rover";
+    public static final String ROVER = "rover";
+    public static final String SPAWN_EGG = "rover_spawn_egg";
 
-    public static final ResourceKey<EntityType<?>> ROVER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("rover"));
-    public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("rover"));
-    public static final ResourceKey<Item> SPAWN_EGG_KEY = ResourceKey.create(Registries.ITEM, id("rover_spawn_egg"));
+    public static final ResourceKey<EntityType<?>> ROVER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id(ROVER));
+    public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id(ROVER));
+    public static final ResourceKey<Item> SPAWN_EGG_KEY = ResourceKey.create(Registries.ITEM, id(SPAWN_EGG));
 
     private RoverContent() {
     }

@@ -44,6 +44,15 @@ def loaderNames = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge']
             resources.srcDirs "${common}/main/resources", "${common}/${target.overlay}/resources"
         }
 
+        // In-game check on any version: ./gradlew :rover-fabric:runSmoke (opens a Minecraft window)
+        sourceSets {
+            smoke {
+                java.srcDirs "${common}/smoke/java", "${common}/${target.overlay}-smoke/java"
+                compileClasspath += main.output + main.compileClasspath
+                runtimeClasspath += main.output + main.runtimeClasspath
+            }
+        }
+
         dependencies {
             compileOnly 'org.jspecify:jspecify:1.0.0'
         }

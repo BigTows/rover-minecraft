@@ -1,14 +1,6 @@
 apply plugin: 'net.neoforged.moddev'
 
 def target = gradle.ext.target
-sourceSets {
-    // In-game check: ./gradlew :rover-neoforge:runSmoke (opens a Minecraft window)
-    smoke {
-        compileClasspath += main.output + main.compileClasspath
-        runtimeClasspath += main.output + main.runtimeClasspath
-    }
-}
-
 dependencies {
     implementation project(':rover-core')
     implementation "${target.geckolib_group}:geckolib-neoforge-${target.mc}:${target.geckolib}"
