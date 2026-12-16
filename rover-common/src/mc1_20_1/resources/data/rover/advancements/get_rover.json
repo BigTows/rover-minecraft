@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "rover:rover"
+    },
+    "title": {
+      "translate": "advancement.rover.get_rover.title"
+    },
+    "description": {
+      "translate": "advancement.rover.get_rover.description"
+    }
+  },
+  "criteria": {
+    "got_rover": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

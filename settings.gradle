@@ -8,4 +8,16 @@ pluginManagement {
 }
 
 rootProject.name = 'rover-minecraft'
-include 'rover-core', 'rover-common', 'rover-fabric', 'rover-neoforge'
+
+// One build targets one game version, so every version gets its own toolchain without conflicts.
+def mc = providers.gradleProperty('mc').get()
+def versionFile = file("versions/${mc}.properties")
+if (!versionFile.exists()) {
+    throw new GradleException("Unknown Minecraft version '${mc}', see the versions folder")
+}
+def target = new Properties()
+versionFile.withInputStream { target.load(it) }
+target.mc = mc
+gradle.ext.target = target
+
+include 'rover-core', 'rover-fabric', "rover-${target.forge_loader}"

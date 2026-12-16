@@ -1,8 +1,12 @@
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
 }
+
+def target = gradle.ext.target
 
 subprojects {
     apply plugin: 'java-library'
@@ -11,50 +15,95 @@ subprojects {
     version = rootProject.mod_version
 
     repositories {
-        mavenCentral()
+        mavenCentral {
+            content {
+                // Not hosted there. Asking anyway made Central answer CI with 429 Too Many Requests.
+                excludeGroupByRegex(/net\.(fabricmc|neoforged|minecraftforge)(\..*)?/)
+                excludeGroupByRegex(/(com\.geckolib|software\.bernie|com\.eliotlash|com\.mojang)(\..*)?/)
+                excludeGroup 'net.minecraft'
+            }
+        }
         maven {
             name = 'GeckoLib'
             url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-            content { includeGroup 'software.bernie.geckolib' }
+            content {
+                includeGroup 'software.bernie.geckolib'
+                includeGroup 'com.geckolib'
+                includeGroup 'com.eliotlash.mclib' // used by GeckoLib for 1.20.1
+            }
         }
     }
+
+    // The game itself also runs on this version, and old ones do not start on a newer Java.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(target.java as int)
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 21
+        options.release = target.java as int
     }
 }
 
-// model/ is the only copy of the Blockbench exports; GeckoLib wants them at these paths inside the jar.
-configure([project(':rover-fabric'), project(':rover-neoforge')]) {
-    tasks.named('processResources') {
-        from(rootProject.file('model')) {
-            include '*.geo.json'
-            into 'assets/rover/geckolib/models/entity'
-        }
-        from(rootProject.file('model')) {
-            include '*.animation.json'
-            into 'assets/rover/geckolib/animations/entity'
-        }
-    }
-}
+def loaderNames = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge']
 
-// Uploads to Modrinth; used by .github/workflows/release.yml. -PmodrinthDryRun prints the request instead.
-[fabric: ':rover-fabric', neoforge: ':rover-neoforge'].each { loader, path ->
-    project(path) {
-        apply plugin: 'com.modrinth.minotaur'
+['fabric', target.forge_loader].each { loader ->
+    project(":rover-${loader}") {
+        base.archivesName = "ya.rover-${loader}-${target.mc}"
+
+        // rover-common is compiled into every loader's jar: src/main is shared by all game versions,
+        // the overlay folder holds what differs between them. Loaders may have an overlay of their own.
+        def common = rootProject.file('rover-common/src')
+        sourceSets.main {
+            java.srcDirs "${common}/main/java", "${common}/${target.overlay}/java", "src/${target.overlay}/java"
+            if (target.data_overlay) {
+                resources.srcDir "${common}/${target.data_overlay}/resources" // first, so that it wins
+            }
+            resources.srcDirs "${common}/main/resources", "${common}/${target.overlay}/resources"
+        }
+
+        // In-game check on any version: ./gradlew :rover-fabric:runSmoke (opens a Minecraft window)
+        sourceSets {
+            smoke {
+                java.srcDirs "${common}/smoke/java", "${common}/${target.overlay}-smoke/java"
+                compileClasspath += main.output + main.compileClasspath
+                runtimeClasspath += main.output + main.runtimeClasspath
+            }
+        }
+
+        dependencies {
+            compileOnly 'org.jspecify:jspecify:1.0.0'
+            smokeCompileOnly 'org.jspecify:jspecify:1.0.0'
+        }
+
+        tasks.named('processResources') {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            // model/ is the only copy of the Blockbench exports; GeckoLib wants them at these paths.
+            from(rootProject.file('model')) {
+                include '*.geo.json'
+                into "assets/rover/${target.gecko_models}"
+            }
+            from(rootProject.file('model')) {
+                include '*.animation.json'
+                into "assets/rover/${target.gecko_animations}"
+            }
+            def props = [version: project.version, minecraft: target.mc, java: target.java, forge: target.forge,
+                         loader: rootProject.loader_version, geckolib: target.geckolib]
+            inputs.properties props
+            filesMatching(['fabric.mod.json', 'META-INF/*.toml']) { expand props }
+        }
 
         tasks.withType(Jar).configureEach {
             from(rootProject.file('LICENSE'))
         }
 
+        // Uploads to Modrinth; used by .github/workflows/build.yml. -PmodrinthDryRun prints the request instead.
+        apply plugin: 'com.modrinth.minotaur'
         modrinth {
             token = providers.environmentVariable('MODRINTH_TOKEN')
             projectId = rootProject.modrinth_slug
-            versionNumber = "${rootProject.mod_version}+${rootProject.minecraft_version}-${loader}"
-            versionName = "Ya.Rover ${rootProject.mod_version} (${loader == 'fabric' ? 'Fabric' : 'NeoForge'} ${rootProject.minecraft_version})"
+            versionNumber = "${rootProject.mod_version}+${target.mc}-${loader}"
+            versionName = "Ya.Rover ${rootProject.mod_version} (${loaderNames[loader]} ${target.mc})"
             versionType = 'beta'
-            gameVersions = [rootProject.minecraft_version]
+            gameVersions = [target.mc]
             loaders = [loader]
             debugMode = providers.gradleProperty('modrinthDryRun').isPresent()
             dependencies {

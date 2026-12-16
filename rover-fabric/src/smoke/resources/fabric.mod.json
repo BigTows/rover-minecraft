@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "rover_smoke",
+  "version": "1.0.0",
+  "name": "Rover smoke test",
+  "environment": "client",
+  "entrypoints": { "client": ["org.bigtows.rover.smoke.SmokeEntry"] },
+  "depends": { "rover": "*" }
+}

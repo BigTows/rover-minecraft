@@ -28,6 +28,6 @@ public enum RoverMotion {
     /** Playback speed that keeps the wheels from sliding; the walk animation turns them once a second. */
     public static double walkPlaybackSpeed(double blocksPerTick) {
         double turnsPerSecond = blocksPerTick * 20.0 / (WHEEL_TURN_BLOCKS * RoverTuning.MODEL_SCALE);
-        return Math.clamp(turnsPerSecond, 0.5, 3.0);
+        return Math.max(0.5, Math.min(turnsPerSecond, 3.0));
     }
 }

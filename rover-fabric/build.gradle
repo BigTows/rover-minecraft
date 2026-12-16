@@ -1,21 +1,20 @@
-apply plugin: 'net.fabricmc.fabric-loom-remap'
+def target = gradle.ext.target
+// Minecraft 26 and later ships unobfuscated, so there is nothing to remap.
+def remap = target.loom.endsWith('-remap')
+apply plugin: target.loom
 
 dependencies {
-    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-${rootProject.minecraft_version}:${rootProject.geckolib_version}"
+    minecraft "com.mojang:minecraft:${target.mc}"
+    if (remap) {
+        mappings loom.officialMojangMappings()
+    }
+    def mod = remap ? 'modImplementation' : 'implementation'
+    add(mod, "net.fabricmc:fabric-loader:${rootProject.loader_version}")
+    add(mod, "net.fabricmc.fabric-api:fabric-api:${target.fabric_api}")
+    add(mod, "${target.geckolib_group}:geckolib-fabric-${target.mc}:${target.geckolib}")
 
     implementation project(':rover-core')
     include project(':rover-core')
-}
-
-// The shared mob is compiled into every loader's jar against that loader's Minecraft.
-def common = project(':rover-common').projectDir
-sourceSets.main {
-    java.srcDir "${common}/src/main/java"
-    resources.srcDir "${common}/src/main/resources"
 }
 
 loom {
@@ -24,26 +23,26 @@ loom {
             // Random dev names change the player UUID, and tamed rovers would lose their owner.
             programArgs '--username', 'Player8'
         }
+        smoke {
+            client()
+            source sourceSets.smoke
+            runDir 'build/run/smoke'
+        }
     }
 }
 
 // In-game checks: ./gradlew :rover-fabric:runClientGameTest (opens a Minecraft window)
-fabricApi {
-    configureTests {
-        createSourceSet = true
-        modId = 'rover-test'
-        enableGameTests = false
-        enableClientGameTests = true
+if (target.overlay == 'mc1_21_11') {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = 'rover-test'
+            enableGameTests = false
+            enableClientGameTests = true
+        }
     }
 }
 
-processResources {
-    def props = [version: project.version, minecraft: rootProject.minecraft_version,
-                 loader: rootProject.loader_version, geckolib: rootProject.geckolib_version]
-    inputs.properties props
-    filesMatching('fabric.mod.json') { expand props }
-}
-
 modrinth {
-    uploadFile = tasks.named('remapJar')
+    uploadFile = tasks.named(remap ? 'remapJar' : 'jar')
 }
