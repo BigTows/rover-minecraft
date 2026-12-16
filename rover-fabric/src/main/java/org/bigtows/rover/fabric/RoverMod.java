@@ -1,7 +1,6 @@
 package org.bigtows.rover.fabric;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,7 +21,7 @@ public final class RoverMod implements ModInitializer {
     @Override
     public void onInitialize() {
         FabricDefaultAttributeRegistry.register(ROVER, RoverEntity.createAttributes());
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> entries.accept(ROVER_SPAWN_EGG));
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(ROVER_ITEM));
+        CreativeTabs.add(CreativeModeTabs.SPAWN_EGGS, ROVER_SPAWN_EGG);
+        CreativeTabs.add(CreativeModeTabs.TOOLS_AND_UTILITIES, ROVER_ITEM);
     }
 }

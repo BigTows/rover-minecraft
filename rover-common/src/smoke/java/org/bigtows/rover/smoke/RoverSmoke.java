@@ -31,8 +31,11 @@ import org.bigtows.rover.core.RoverMotion;
  * Runs on every loader and game version; superflat ground is at y = -60.
  */
 public final class RoverSmoke {
+    private static final int LOAD_TIMEOUT_TICKS = 1200;
+
     private static Minecraft client;
     private static boolean creating;
+    private static int loading;
     private static int tick;
     private static int wait;
     private static int step;
@@ -55,8 +58,11 @@ public final class RoverSmoke {
 
     private static void advance() {
         client = Minecraft.getInstance();
+        if (client.player == null && ++loading > LOAD_TIMEOUT_TICKS) {
+            throw new AssertionError("the world did not load, see the log above");
+        }
         if (!creating) {
-            if (client.getOverlay() == null && client.screen != null) {
+            if (SmokePlatform.isReady(client)) {
                 creating = true;
                 client.options.pauseOnLostFocus = false;
                 SmokePlatform.createFlatWorld(client);
@@ -89,7 +95,7 @@ public final class RoverSmoke {
                 wait = 25;
             }
             case 3 -> {
-                check(client.screen instanceof ContainerScreen, "trunk screen opens");
+                check(SmokePlatform.screen(client) instanceof ContainerScreen, "trunk screen opens");
                 check(clientRover().isTrunkOpen(), "lid state reaches the client");
                 onServer(player -> player.containerMenu.getSlot(13).set(new ItemStack(Items.DIAMOND, 7)));
                 wait = 5;

@@ -1,5 +1,6 @@
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
 }
@@ -41,6 +42,9 @@ def loaderNames = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge']
         def common = rootProject.file('rover-common/src')
         sourceSets.main {
             java.srcDirs "${common}/main/java", "${common}/${target.overlay}/java", "src/${target.overlay}/java"
+            if (target.data_overlay) {
+                resources.srcDir "${common}/${target.data_overlay}/resources" // first, so that it wins
+            }
             resources.srcDirs "${common}/main/resources", "${common}/${target.overlay}/resources"
         }
 
@@ -55,9 +59,11 @@ def loaderNames = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge']
 
         dependencies {
             compileOnly 'org.jspecify:jspecify:1.0.0'
+            smokeCompileOnly 'org.jspecify:jspecify:1.0.0'
         }
 
         tasks.named('processResources') {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
             // model/ is the only copy of the Blockbench exports; GeckoLib wants them at these paths.
             from(rootProject.file('model')) {
                 include '*.geo.json'
