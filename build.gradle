@@ -88,7 +88,7 @@ def loaderNames = [fabric: 'Fabric', neoforge: 'NeoForge', forge: 'Forge']
             from(rootProject.file('LICENSE'))
         }
 
-        // Uploads to Modrinth; used by .github/workflows/release.yml. -PmodrinthDryRun prints the request instead.
+        // Uploads to Modrinth; used by .github/workflows/build.yml. -PmodrinthDryRun prints the request instead.
         apply plugin: 'com.modrinth.minotaur'
         modrinth {
             token = providers.environmentVariable('MODRINTH_TOKEN')

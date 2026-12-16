@@ -4,7 +4,14 @@
 [![Build](https://github.com/BigTows/ya.rover-minecraft/actions/workflows/build.yml/badge.svg)](https://github.com/BigTows/ya.rover-minecraft/actions/workflows/build.yml)
 ![AI-generated: code, model and textures](https://img.shields.io/badge/AI--generated-code%2C%20model%2C%20textures-8A63D2)
 
-A tameable delivery rover for Minecraft 1.21.11 (Fabric and NeoForge). It follows you, swims with folded wheels and carries your stuff.
+A tameable delivery rover for Minecraft. It follows you, swims with folded wheels and carries your stuff.
+
+![A rover on a path next to a pond](docs/rover.png)
+
+| Minecraft | Loaders |
+|---|---|
+| 26.3, 26.2, 1.21.11, 1.21.1 | Fabric, NeoForge |
+| 1.20.1 | Fabric, Forge |
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Yandex. The Yandex name and logo belong to their owner and are not covered by this project's license.
 
@@ -30,23 +37,24 @@ Requires [GeckoLib](https://modrinth.com/mod/geckolib), plus [Fabric API](https:
 
 ## Development
 
-Run Gradle on JDK 25.
+Run Gradle on JDK 25. JDK 21 and 17 are also needed for the older game versions. Every command builds one game version: the default is in `gradle.properties`, pick another with `-Pmc=1.21.1`.
 
 | Command | What it does |
 |---|---|
-| `./gradlew build` | Build both jars and run the rule tests |
-| `./gradlew :rover-fabric:runClient`, `:rover-neoforge:runClient` | Start the game with the mod |
-| `./gradlew :rover-fabric:runClientGameTest` | Full playthrough in a real client |
-| `./gradlew :rover-neoforge:runSmoke` | Short in-game check on NeoForge |
+| `./gradlew build` | Build the jars for both loaders and run the rule tests |
+| `./gradlew :rover-fabric:runClient` | Start the game with the mod, also `:rover-neoforge` and `:rover-forge` |
+| `./gradlew :rover-fabric:runSmoke` | Play through the mod in a real client, works on every loader and version |
+| `./gradlew :rover-fabric:runClientGameTest` | Longer playthrough, 1.21.11 on Fabric only |
 
-- `model/`: Blockbench geometry and animations, packed into both jars
+- `versions/`: libraries and source folders for each game version
+- `model/`: Blockbench geometry and animations, packed into every jar
 - `rover-core/`: rules without Minecraft classes
-- `rover-common/`: the mob, its trunk and renderer
-- `rover-fabric/`, `rover-neoforge/`: loader entry points
+- `rover-common/src/main/`: the mob, shared by all versions
+- `rover-common/src/mc*/`: code and data that differ between game versions
+- `rover-fabric/`, `rover-neoforge/`, `rover-forge/`: loader entry points
 
 ## Release
 
-1. Set `mod_version` in `gradle.properties` and commit.
-2. Push a matching tag, such as `v0.1.0`.
+Change `mod_version` in `gradle.properties` and push to `main`. Once every game version has been built, CI creates the matching tag, such as `v0.2.0`, attaches the jars to a GitHub release and uploads them to [Modrinth](https://modrinth.com/mod/ya.rover). Pushes that keep the version are only built.
 
-The release workflow attaches both jars to a GitHub release. It also uploads them to [Modrinth](https://modrinth.com/project/ya.rover), which needs the `MODRINTH_TOKEN` repository secret.
+The upload needs the `MODRINTH_TOKEN` repository secret. CI cannot open the game, so run the in-game scenario locally before changing the version.

@@ -1,5 +1,7 @@
 name: Build
 
+# Every push and pull request is built. When main gets a mod_version that has no tag yet,
+# a successful build also creates the tag and publishes the release.
 on:
   push:
     branches: [main]
@@ -8,20 +10,94 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.20.1', '1.21.1', '1.21.11', '26.2', '26.3']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 25
+          # The last one runs Gradle, the others compile for older game versions.
+          java-version: |
+            17
+            21
+            25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew build
+      - run: ./gradlew -Pmc=${{ matrix.mc }} build compileSmokeJava
       - uses: actions/upload-artifact@v7
         with:
-          name: rover
-          path: |
-            rover-fabric/build/libs/*.jar
-            rover-neoforge/build/libs/*.jar
+          name: rover-${{ matrix.mc }}
+          path: rover-*/build/libs/ya.rover-*.jar
+
+  tag:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      created: ${{ steps.tag.outputs.created }}
+      name: ${{ steps.tag.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: tag
+        name: Tag a new mod_version
+        run: |
+          name="v$(sed -n 's/^mod_version=//p' gradle.properties)"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$name")" ]; then
+            echo "$name is already released"
+            echo "created=false" >> "$GITHUB_OUTPUT"
+          else
+            git tag "$name"
+            git push origin "refs/tags/$name"
+            echo "created=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  modrinth:
+    needs: tag
+    if: needs.tag.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        mc: ['1.20.1', '1.21.1', '1.21.11', '26.2', '26.3']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew -Pmc=${{ matrix.mc }} modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+
+  github:
+    needs: tag
+    if: needs.tag.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: jars
+          merge-multiple: true
+      - run: gh release create "$TAG" $(find jars -name '*.jar') --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          TAG: ${{ needs.tag.outputs.name }}
+          GH_TOKEN: ${{ github.token }}
