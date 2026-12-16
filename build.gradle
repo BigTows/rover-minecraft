@@ -3,6 +3,7 @@ plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
+    id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
 }
 
 def target = gradle.ext.target
@@ -21,9 +22,13 @@ subprojects {
             content {
                 includeGroup 'software.bernie.geckolib'
                 includeGroup 'com.geckolib'
+                includeGroup 'com.eliotlash.mclib' // used by GeckoLib for 1.20.1
             }
         }
     }
+
+    // The game itself also runs on this version, and old ones do not start on a newer Java.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(target.java as int)
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'

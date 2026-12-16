@@ -1,0 +1,45 @@
+apply plugin: 'net.neoforged.moddev.legacyforge'
+
+def target = gradle.ext.target
+
+dependencies {
+    implementation project(':rover-core')
+    modImplementation "${target.geckolib_group}:geckolib-forge-${target.mc}:${target.geckolib}"
+}
+
+legacyForge {
+    version = target.forge
+    addModdingDependenciesTo sourceSets.smoke
+
+    mods {
+        rover {
+            sourceSet sourceSets.main
+            sourceSet project(':rover-core').sourceSets.main
+        }
+        roverSmoke {
+            sourceSet sourceSets.smoke
+        }
+    }
+    runs {
+        client {
+            client()
+            loadedMods = [mods.rover]
+            // Same fixed name as on Fabric, so tamed rovers keep their owner.
+            programArguments.addAll '--username', 'Player8'
+        }
+        smoke {
+            client()
+            sourceSet = sourceSets.smoke
+            loadedMods = [mods.rover, mods.roverSmoke]
+            gameDirectory = layout.buildDirectory.dir('run/smoke')
+        }
+    }
+}
+
+jar {
+    from project(':rover-core').sourceSets.main.output
+}
+
+modrinth {
+    uploadFile = tasks.named('reobfJar')
+}
