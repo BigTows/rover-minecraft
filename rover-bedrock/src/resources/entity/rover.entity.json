@@ -1,0 +1,57 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "rover:rover",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/rover",
+        "garland": "textures/entity/rover_garland"
+      },
+      "geometry": {
+        "default": "geometry.yandex_rover",
+        "garland": "geometry.yandex_rover_garland"
+      },
+      "scripts": {
+        "scale": "0.7",
+        "initialize": [
+          "variable.afloat = 0;",
+          "variable.motion = 0;"
+        ],
+        "pre_animation": [
+          "variable.afloat = query.is_on_ground ? 0 : (query.is_in_water ? 1 : variable.afloat);",
+          "variable.motion = variable.afloat ? 2 : ((query.ground_speed > 0.2 && !query.property('rover:sitting')) ? 1 : (query.property('rover:dancing') ? 3 : (query.property('rover:sitting') ? 4 : 0)));"
+        ],
+        "animate": [
+          "motion",
+          "lid",
+          {
+            "garland": "query.property('rover:garland')"
+          }
+        ]
+      },
+      "animations": {
+        "idle": "animation.yandex_rover.idle",
+        "walk": "animation.yandex_rover.walk",
+        "swim_start": "animation.yandex_rover.swim_start",
+        "swim": "animation.yandex_rover.swim",
+        "dance": "animation.yandex_rover.dance",
+        "sit_down": "animation.yandex_rover.sit_down",
+        "sit": "animation.yandex_rover.sit",
+        "open_lid": "animation.yandex_rover.open_lid",
+        "close_lid": "animation.yandex_rover.close_lid",
+        "garland": "animation.yandex_rover.garland",
+        "motion": "controller.animation.rover.motion",
+        "lid": "controller.animation.rover.lid"
+      },
+      "render_controllers": [
+        "controller.render.rover"
+      ],
+      "spawn_egg": {
+        "texture": "rover_spawn_egg"
+      }
+    }
+  }
+}

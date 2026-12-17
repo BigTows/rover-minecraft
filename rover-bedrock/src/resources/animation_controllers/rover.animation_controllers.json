@@ -1,0 +1,191 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.rover.motion": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "idle"
+          ],
+          "transitions": [
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "swim_start": "variable.motion == 2"
+            },
+            {
+              "dance": "variable.motion == 3"
+            },
+            {
+              "sit_down": "variable.motion == 4"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "walk": {
+          "animations": [
+            "walk"
+          ],
+          "transitions": [
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "swim_start": "variable.motion == 2"
+            },
+            {
+              "dance": "variable.motion == 3"
+            },
+            {
+              "sit_down": "variable.motion == 4"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "swim_start": {
+          "animations": [
+            "swim_start"
+          ],
+          "transitions": [
+            {
+              "swim": "query.all_animations_finished && variable.motion == 2"
+            },
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "dance": "variable.motion == 3"
+            },
+            {
+              "sit_down": "variable.motion == 4"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "swim": {
+          "animations": [
+            "swim"
+          ],
+          "transitions": [
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "dance": "variable.motion == 3"
+            },
+            {
+              "sit_down": "variable.motion == 4"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "dance": {
+          "animations": [
+            "dance"
+          ],
+          "transitions": [
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "swim_start": "variable.motion == 2"
+            },
+            {
+              "sit_down": "variable.motion == 4"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "sit_down": {
+          "animations": [
+            "sit_down"
+          ],
+          "transitions": [
+            {
+              "sit": "query.all_animations_finished && variable.motion == 4"
+            },
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "swim_start": "variable.motion == 2"
+            },
+            {
+              "dance": "variable.motion == 3"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "sit": {
+          "animations": [
+            "sit"
+          ],
+          "transitions": [
+            {
+              "idle": "variable.motion == 0"
+            },
+            {
+              "walk": "variable.motion == 1"
+            },
+            {
+              "swim_start": "variable.motion == 2"
+            },
+            {
+              "dance": "variable.motion == 3"
+            }
+          ],
+          "blend_transition": 0.25
+        }
+      }
+    },
+    "controller.animation.rover.lid": {
+      "initial_state": "closed",
+      "states": {
+        "closed": {
+          "transitions": [
+            {
+              "open": "query.property('rover:trunk_open')"
+            }
+          ]
+        },
+        "open": {
+          "animations": [
+            "open_lid"
+          ],
+          "transitions": [
+            {
+              "closing": "!query.property('rover:trunk_open')"
+            }
+          ]
+        },
+        "closing": {
+          "animations": [
+            "close_lid"
+          ],
+          "transitions": [
+            {
+              "open": "query.property('rover:trunk_open')"
+            },
+            {
+              "closed": "query.all_animations_finished"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

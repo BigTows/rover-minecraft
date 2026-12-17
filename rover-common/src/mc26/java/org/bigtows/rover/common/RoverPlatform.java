@@ -1,6 +1,7 @@
 package org.bigtows.rover.common;
 
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -32,6 +33,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
 import org.bigtows.rover.core.RoverMotion;
+import org.bigtows.rover.core.RoverSeason;
 import org.bigtows.rover.core.RoverTuning;
 
 /** Everything about the rover that differs between Minecraft versions. Each version folder has its own copy. */
@@ -51,7 +53,9 @@ abstract class RoverPlatform extends TamableAnimal implements GeoEntity {
             RawAnimation.begin().then(PREFIX + "swim_start", LoopType.PLAY_ONCE).thenLoop(PREFIX + "swim");
     private static final RawAnimation OPEN_LID = RawAnimation.begin().thenPlayAndHold(PREFIX + "open_lid");
     private static final RawAnimation CLOSE_LID = RawAnimation.begin().thenPlay(PREFIX + "close_lid");
+    private static final RawAnimation GARLAND = RawAnimation.begin().thenLoop(PREFIX + "garland");
 
+    final RoverLight light = new RoverLight();
     private final AnimatableInstanceCache animatableCache = GeckoLibUtil.createInstanceCache(this);
 
     protected RoverPlatform(EntityType<? extends RoverPlatform> type, Level level) {
@@ -75,6 +79,10 @@ abstract class RoverPlatform extends TamableAnimal implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(TRUNK_OPEN, false);
+    }
+
+    protected boolean isNight() {
+        return level().isDarkOutside();
     }
 
     public boolean isTrunkOpen() {
@@ -123,18 +131,25 @@ abstract class RoverPlatform extends TamableAnimal implements GeoEntity {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
+        if (light.getPlaced() != null) {
+            output.putLong("Light", light.getPlaced().asLong());
+        }
         ContainerHelper.saveAllItems(output.child("Trunk"), getTrunk().getItems());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        light.setPlaced(input.getLong("Light").map(BlockPos::of).orElse(null));
         getTrunk().clearContent();
         ContainerHelper.loadAllItems(input.childOrEmpty("Trunk"), getTrunk().getItems());
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.getEntity() instanceof Player) {
+            return false; // also covers arrows and the like
+        }
         if (!isInvulnerableTo(level, source)) {
             setOrderedToSit(false);
         }
@@ -145,6 +160,7 @@ abstract class RoverPlatform extends TamableAnimal implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<RoverPlatform>("motion", BLEND_TICKS, RoverPlatform::animateMotion));
         controllers.add(new AnimationController<RoverPlatform>("lid", 0, RoverPlatform::animateLid));
+        controllers.add(new AnimationController<RoverPlatform>("garland", 0, RoverPlatform::animateGarland));
     }
 
     private static PlayState animateMotion(AnimationTest<RoverPlatform> test) {
@@ -166,6 +182,10 @@ abstract class RoverPlatform extends TamableAnimal implements GeoEntity {
         }
         // Nothing to close until it has been opened once.
         return test.controller().getCurrentRawAnimation() == null ? PlayState.STOP : test.setAndContinue(CLOSE_LID);
+    }
+
+    private static PlayState animateGarland(AnimationTest<RoverPlatform> test) {
+        return RoverSeason.isGarlandTime() ? test.setAndContinue(GARLAND) : PlayState.STOP;
     }
 
     @Override

@@ -1,0 +1,45 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "7ccd2d9a-b6b3-4cb5-9640-58ffd0afccb1",
+    "version": "@version@",
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "d3b37220-c344-40fd-8095-5c385ef17384",
+      "version": "@version@"
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "5075ec5f-b444-4dbf-90c9-df5e6ddbd10d",
+      "version": "@version@",
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "04ea820b-6f40-4d6c-9f10-7a67ada20d20",
+      "version": "@version@"
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.8.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "bigtows"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/BigTows/ya.rover-minecraft"
+  }
+}

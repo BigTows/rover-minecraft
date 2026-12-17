@@ -1,0 +1,14 @@
+{
+  "entity_sounds": {
+    "entities": {
+      "rover:rover": {
+        "volume": 1.0,
+        "pitch": 1.0,
+        "events": {
+          "hurt": "hit.copper",
+          "death": "dig.copper"
+        }
+      }
+    }
+  }
+}

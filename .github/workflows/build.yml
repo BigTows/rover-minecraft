@@ -38,6 +38,30 @@ jobs:
         with:
           name: rover-${{ matrix.mc }}
           path: rover-*/build/libs/ya.rover-*.jar
+      - if: matrix.mc == '26.3' # does not depend on the Java version, one copy is enough
+        uses: actions/upload-artifact@v7
+        with:
+          name: rover-bedrock
+          path: rover-bedrock/build/libs/*.mcaddon
+
+  # Before merging: does the token work, and does CurseForge know the game versions? Forks have no secrets.
+  curseforge-check:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          versions="$(sed -n 's/^curseforge_game_versions=//p' gradle.properties)"
+          curl --fail-with-body -sS -H "X-Api-Token: $CURSEFORGE_TOKEN" \
+            https://minecraft-bedrock.curseforge.com/api/game/versions -o versions.json || { cat versions.json; exit 1; }
+          unknown="$(jq -r --arg v "$versions" '($v | split(",")) - map(.name) | join(", ")' versions.json)"
+          if [ -z "$versions" ] || [ -n "$unknown" ]; then
+            echo "CurseForge does not know these game versions: $unknown. It knows:"
+            jq -r '.[].name' versions.json | sort -uV | tail -60
+            exit 1
+          fi
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
 
   tag:
     needs: build
@@ -87,6 +111,21 @@ jobs:
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
 
+  curseforge:
+    needs: tag
+    if: needs.tag.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :rover-bedrock:curseforge
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+
   github:
     needs: tag
     if: needs.tag.outputs.created == 'true'
@@ -98,7 +137,7 @@ jobs:
         with:
           path: jars
           merge-multiple: true
-      - run: gh release create "$TAG" $(find jars -name '*.jar') --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+      - run: gh release create "$TAG" $(find jars -name '*.jar' -o -name '*.mcaddon') --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
         env:
           TAG: ${{ needs.tag.outputs.name }}
           GH_TOKEN: ${{ github.token }}

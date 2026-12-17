@@ -17,6 +17,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -126,6 +127,28 @@ public class RoverEntity extends RoverPlatform {
     public void tick() {
         super.tick();
         swimTracker.tick(getFluidHeight(FluidTags.WATER), onGround());
+        if (!level().isClientSide() && !isRemoved()) {
+            light.update(level(), blockPosition(), isAlive() && isNight());
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        // An unloaded rover keeps its light: the chunk is already being saved, and the place is saved with the rover.
+        if (!level().isClientSide() && reason.shouldDestroy()) {
+            light.remove(level());
+        }
+        super.remove(reason);
+    }
+
+    /** In another dimension the game makes a copy and drops the old rover without calling remove. */
+    @Override
+    public void restoreFrom(Entity original) {
+        super.restoreFrom(original);
+        light.setPlaced(null);
+        if (original instanceof RoverEntity rover) {
+            rover.light.remove(rover.level());
+        }
     }
 
     @Override

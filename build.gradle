@@ -2,13 +2,14 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
     id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
+    id 'net.darkhax.curseforgegradle' version "${curseforgegradle_version}" apply false
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
     id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
 }
 
 def target = gradle.ext.target
 
-subprojects {
+configure(subprojects.findAll { it.name != 'rover-bedrock' }) {
     apply plugin: 'java-library'
 
     group = 'org.bigtows.rover'

@@ -1,0 +1,9 @@
+pack.name=Ya.Rover
+pack.description=v@version@. A tameable delivery rover. Unofficial fan project, not affiliated with Yandex.
+entity.rover:rover.name=Rover
+item.rover:rover.name=Rover
+item.spawn_egg.entity.rover:rover.name=Rover Spawn Egg
+action.interact.rover.stay=Wait here
+action.interact.rover.follow=Follow me
+message.rover.stay=Rover is waiting here
+message.rover.follow=Rover is following you

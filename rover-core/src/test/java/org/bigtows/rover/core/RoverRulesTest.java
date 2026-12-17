@@ -2,6 +2,7 @@ package org.bigtows.rover.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 class RoverRulesTest {
@@ -54,5 +55,15 @@ class RoverRulesTest {
         assertTrue(swim.isSwimming(), "bobbing above the surface");
         swim.tick(0.0, true);
         assertFalse(swim.isSwimming(), "ashore");
+    }
+
+    @Test
+    void garlandSeason() {
+        for (String day : new String[] {"2026-12-17", "2026-12-31", "2027-01-01", "2027-01-10", "2027-12-17"}) {
+            assertTrue(RoverSeason.isGarlandTime(LocalDate.parse(day)), day);
+        }
+        for (String day : new String[] {"2026-12-16", "2027-01-11", "2028-02-29", "2027-07-01"}) {
+            assertFalse(RoverSeason.isGarlandTime(LocalDate.parse(day)), day);
+        }
     }
 }
