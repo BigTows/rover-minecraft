@@ -89,11 +89,12 @@ tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge)
     dependsOn addon
     disableVersionDetection() // looks for Java mod loaders
     apiToken = providers.environmentVariable('CURSEFORGE_TOKEN').getOrElse('')
+    apiEndpoint = 'https://minecraft-bedrock.curseforge.com'
     debugMode = providers.gradleProperty('curseforgeDryRun').isPresent()
     def file = upload(rootProject.curseforge_project, addon)
     file.displayName = "Ya.Rover ${project.version}"
     file.releaseType = 'beta'
     file.changelogType = 'markdown'
     file.changelog = "[What is new](https://github.com/BigTows/ya.rover-minecraft/releases/tag/v${project.version})"
-    file.addGameVersion(rootProject.curseforge_game_version)
+    file.addGameVersion(*rootProject.curseforge_game_versions.split(','))
 }
