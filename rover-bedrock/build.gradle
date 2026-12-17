@@ -82,19 +82,104 @@ def addon = tasks.register('addon', Zip) {
     }
 }
 
-tasks.named('assemble') { dependsOn addon }
-
-// Used by .github/workflows/build.yml. -PcurseforgeDryRun prints the request instead.
-tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-    dependsOn addon
-    disableVersionDetection() // looks for Java mod loaders
-    apiToken = providers.environmentVariable('CURSEFORGE_TOKEN').getOrElse('')
-    apiEndpoint = 'https://minecraft-bedrock.curseforge.com'
-    debugMode = providers.gradleProperty('curseforgeDryRun').isPresent()
-    def file = upload(rootProject.curseforge_project, addon)
-    file.displayName = "Ya.Rover ${project.version}"
-    file.releaseType = 'beta'
-    file.changelogType = 'markdown'
-    file.changelog = "[What is new](https://github.com/BigTows/ya.rover-minecraft/releases/tag/v${project.version})"
-    file.addGameVersion(*rootProject.curseforge_game_versions.split(','))
+// Add-on for Minecraft 1.21.0: src/legacy replaces files of the normal one, the rest is adapted here.
+// The packs have their own ids, so both add-ons can be installed, but only one can be used in a world.
+def legacyEntity = tasks.register('legacyEntity') {
+    def source = file('src/behavior/entities/rover.json')
+    def target = layout.buildDirectory.file('legacy/rover.json')
+    inputs.file source
+    outputs.file target
+    doLast {
+        def json = new JsonSlurper().parse(source)
+        json.format_version = '1.21.0'
+        def entity = json['minecraft:entity']
+        entity.description.remove('spawn_category')
+        entity.components['minecraft:damage_sensor'].triggers.each { it.deals_damage = false }
+        // Scripts cannot tame yet, so a crafted rover needs an iron ingot, and one is always enough.
+        entity.component_groups['rover:wild']['minecraft:tameable'].probability = 1.0
+        // Scripts do not hear about an opened trunk either, see legacy/behavior/scripts/main.js.
+        entity.component_groups['rover:tamed']['minecraft:entity_sensor'] = [
+                relative_range: false,
+                subsensors    : [[
+                        range        : [8.0, 8.0],
+                        cooldown     : 0.2,
+                        event_filters: [all_of: [
+                                [test: 'is_family', subject: 'other', value: 'player'],
+                                [test: 'is_owner', subject: 'other', value: true],
+                                [test: 'has_container_open', subject: 'other', value: true]
+                        ]],
+                        event        : 'rover:owner_has_container_open'
+                ]]
+        ]
+        entity.events['rover:owner_has_container_open'] = [:]
+        target.get().asFile.text = JsonOutput.prettyPrint(JsonOutput.toJson(json))
+    }
 }
+
+def legacyAddon = tasks.register('legacyAddon', Zip) {
+    archiveFileName = "ya.rover-bedrock-1.21.0-${project.version}.mcaddon"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    def numbers = project.version.toString().replace('.', ', ')
+    def tameHint = [
+            'en_US.lang': 'Right-click or tap the rover with an iron ingot to make it yours',
+            'ru_RU.lang': 'Дай роверу железный слиток, и он станет твоим'
+    ]
+    inputs.property 'tameHint', tameHint
+    ['behavior', 'resources'].each { pack ->
+        into("rover_${pack}_1_21_0") {
+            from("src/legacy/${pack}") {
+                filesMatching('manifest.json') {
+                    filter { line -> line.replace('"@version@"', "[${numbers}]") }
+                }
+            }
+            from("src/${pack}") {
+                exclude { new File(projectDir, "src/legacy/${pack}/${it.path}").isFile() }
+                exclude 'entities/rover.json'
+                filesMatching('texts/*.lang') { details ->
+                    filter { line ->
+                        line.replace('@version@', project.version.toString())
+                                .replace('pack.name=Ya.Rover', 'pack.name=Ya.Rover (Minecraft 1.21.0)')
+                                .replaceAll(/^(message\.rover\.stay=.*)$/, "\$1\nmessage.rover.tame=${tameHint[details.name]}")
+                    }
+                }
+            }
+            from(generateResources) { include 'pack_icon.png' }
+        }
+    }
+    into('rover_behavior_1_21_0/entities') { from(legacyEntity) }
+    into('rover_resources_1_21_0') {
+        from(generateResources) { exclude 'pack_icon.png' }
+        into('models/entity') { from(model) { include '*.geo.json' } }
+        into('textures/items') { from("${art}/item") }
+    }
+}
+
+tasks.named('assemble') { dependsOn addon, legacyAddon }
+
+// Used by .github/workflows. -PcurseforgeDryRun prints the request instead.
+def registerUpload = { String name, archive, String title, String versions, String changes ->
+    tasks.register(name, net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+        dependsOn archive
+        disableVersionDetection() // looks for Java mod loaders
+        apiToken = providers.environmentVariable('CURSEFORGE_TOKEN').getOrElse('')
+        apiEndpoint = 'https://minecraft-bedrock.curseforge.com'
+        debugMode = providers.gradleProperty('curseforgeDryRun').isPresent()
+        def file = upload(rootProject.curseforge_project, archive)
+        file.displayName = title
+        file.releaseType = 'beta'
+        file.changelogType = 'markdown'
+        file.changelog = changes
+        file.addGameVersion(*versions.split(','))
+    }
+}
+registerUpload('curseforge', addon, "Ya.Rover ${project.version}", rootProject.curseforge_game_versions,
+        "[What is new](https://github.com/BigTows/ya.rover-minecraft/releases/tag/v${project.version})")
+registerUpload('curseforgeLegacy', legacyAddon, "Ya.Rover ${project.version} for Minecraft 1.21.0", rootProject.curseforge_legacy_game_versions,
+        """Separate build for Minecraft 1.21.0, an early version. On 26.30 and newer use the normal file.
+
+- A rover you put down has to be tamed with one iron ingot.
+- It does not shine under water.
+- It dances only to records put in by a player.
+- Turn on both packs named "Ya.Rover (Minecraft 1.21.0)", and not the normal Ya.Rover in the same world.""")
