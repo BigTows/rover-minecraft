@@ -12,6 +12,7 @@ A tameable delivery rover for Minecraft. It follows you, swims with folded wheel
 |---|---|
 | 26.3, 26.2, 1.21.11, 1.21.1 | Fabric, NeoForge |
 | 1.20.1 | Fabric, Forge |
+| Bedrock 1.26.30 and newer | Add-on, in testing |
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Yandex. The Yandex name and logo belong to their owner and are not covered by this project's license.
 
@@ -25,7 +26,11 @@ A tameable delivery rover for Minecraft. It follows you, swims with folded wheel
 | Right click with an iron ingot | Repair a damaged rover |
 | Music from a jukebox nearby | It dances |
 
-The rover never fights: it drives away when hit.
+The rover never fights: it drives away when hit. Players cannot hurt it.
+
+From December 17 to January 10 it wears a New Year garland with running lights.
+
+At night it lights up the ground around it.
 
 Rovers do not spawn in the world. Craft one and put it down, it is yours right away:
 
@@ -52,9 +57,10 @@ Run Gradle on JDK 25. JDK 21 and 17 are also needed for the older game versions.
 - `rover-common/src/main/`: the mob, shared by all versions
 - `rover-common/src/mc*/`: code and data that differ between game versions
 - `rover-fabric/`, `rover-neoforge/`, `rover-forge/`: loader entry points
+- `rover-bedrock/`: add-on for Bedrock; `./gradlew :rover-bedrock:build` makes the `.mcaddon`
 
 ## Release
 
-Change `mod_version` in `gradle.properties` and push to `main`. Once every game version has been built, CI creates the matching tag, such as `v0.2.0`, attaches the jars to a GitHub release and uploads them to [Modrinth](https://modrinth.com/mod/ya.rover). Pushes that keep the version are only built.
+Change `mod_version` in `gradle.properties` and push to `main`. Once every game version has been built, CI creates the matching tag, such as `v0.2.0`, attaches the jars to a GitHub release and uploads them to [Modrinth](https://modrinth.com/mod/ya.rover). The Bedrock add-on goes to the GitHub release and to CurseForge. Pushes that keep the version are only built.
 
-The upload needs the `MODRINTH_TOKEN` repository secret. CI cannot open the game, so run the in-game scenario locally before changing the version.
+The uploads need the `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` repository secrets. CI cannot open the game, so run the in-game scenario locally before changing the version.

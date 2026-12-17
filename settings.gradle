@@ -20,4 +20,4 @@ versionFile.withInputStream { target.load(it) }
 target.mc = mc
 gradle.ext.target = target
 
-include 'rover-core', 'rover-fabric', "rover-${target.forge_loader}"
+include 'rover-core', 'rover-fabric', "rover-${target.forge_loader}", 'rover-bedrock'

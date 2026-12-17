@@ -19,6 +19,9 @@ public final class RoverTuning {
     public static final float FOLLOW_START = 6.0F;
     public static final float FOLLOW_STOP = 2.5F;
 
+    /** Light level around the rover at night; a torch is 14. */
+    public static final int NIGHT_LIGHT = 12;
+
     public static final double JUKEBOX_RANGE = 3.46;
 
     /** The model is 1.4 blocks long; scaled down so it fits through one-block gaps. */

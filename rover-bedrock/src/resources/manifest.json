@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "04ea820b-6f40-4d6c-9f10-7a67ada20d20",
+    "version": "@version@",
+    "pack_scope": "world",
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "07c50eb5-4bd9-4fde-b9e2-0471ef355761",
+      "version": "@version@"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "bigtows"
+    ],
+    "license": "MIT",
+    "url": "https://github.com/BigTows/ya.rover-minecraft"
+  }
+}

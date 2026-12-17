@@ -1,0 +1,9 @@
+pack.name=Ya.Rover
+pack.description=v@version@. Ровер-доставщик, который станет твоим другом. Фанатский проект, с Яндексом не связан.
+entity.rover:rover.name=Ровер
+item.rover:rover.name=Ровер
+item.spawn_egg.entity.rover:rover.name=Яйцо призыва ровера
+action.interact.rover.stay=Жди здесь
+action.interact.rover.follow=За мной
+message.rover.stay=Ровер ждёт здесь
+message.rover.follow=Ровер едет за тобой

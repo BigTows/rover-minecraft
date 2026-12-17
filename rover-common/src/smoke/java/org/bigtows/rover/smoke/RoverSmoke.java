@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -122,20 +123,32 @@ public final class RoverSmoke {
             }
             case 9 -> {
                 SmokePlatform.screenshot(client, "2-sit.png");
-                onServer(player -> beforeUnload = rover(player));
+                onServer(player -> {
+                    check(lightsAround(player) == 0, "no light by day");
+                    beforeUnload = rover(player);
+                    player.attack(beforeUnload);
+                    check(beforeUnload.getHealth() == beforeUnload.getMaxHealth() && beforeUnload.isOrderedToSit(),
+                            "players cannot hurt it");
+                });
+                run("time set midnight");
+                wait = 5;
+            }
+            case 10 -> {
+                onServer(player -> check(lightsAround(player) == 1, "shines at night"));
                 run("tp @a 3000 -60 3000");
                 wait = 160;
             }
-            case 10 -> {
+            case 11 -> {
                 run("tp @a 0.5 -60 0.5 0 25");
                 wait = 60;
             }
-            case 11 -> {
+            case 12 -> {
                 onServer(player -> {
                     RoverEntity rover = rover(player);
                     check(rover != beforeUnload, "rover was saved and loaded again");
                     check(rover.getTrunk().getItem(13).getCount() == 7, "cargo survives saving");
                     check(rover.isOwnedBy(player) && rover.isOrderedToSit(), "owner and order survive saving");
+                    check(lightsAround(player) == 1, "still one light after loading");
                     rover.mobInteract(player, InteractionHand.MAIN_HAND);
                     player.closeContainer();
                     rover.setOrderedToSit(false);
@@ -143,62 +156,72 @@ public final class RoverSmoke {
                 run("tp @a 0.5 -60 -7.5 0 15");
                 wait = 18;
             }
-            case 12 -> {
+            case 13 -> {
                 check(clientRover().getMotion() == RoverMotion.WALK, "drives to the owner, got " + clientRover().getMotion());
+                onServer(player -> check(lightsAround(player) == 1, "the light follows, got " + lightsAround(player)));
+                run("time set noon");
                 wait = 60;
             }
-            case 13 -> {
+            case 14 -> {
                 run("fill -8 -63 10 8 -61 24 water", "tp @a 0.5 -60 8.5 0 20");
                 wait = 2;
             }
-            case 14 -> {
+            case 15 -> {
                 run("tp @e[type=rover:rover] 0.5 -61 20.0 180 0");
                 wait = 30;
             }
-            case 15 -> {
+            case 16 -> {
                 check(clientRover().getMotion() == RoverMotion.SWIM, "folds the wheels in water, got " + clientRover().getMotion());
                 wait = 25;
             }
-            case 16 -> {
+            case 17 -> {
                 SmokePlatform.screenshot(client, "3-swim.png");
                 onServer(player -> check(rover(player).getAirSupply() == rover(player).getMaxAirSupply(), "does not drown"));
                 wait = 90;
             }
-            case 17 -> {
+            case 18 -> {
                 onServer(player -> check(rover(player).distanceTo(player) < 7, "swims to the owner"));
                 run("tp @a 30.5 -60 0.5 0 25");
                 wait = 2;
             }
-            case 18 -> {
+            case 19 -> {
                 onServer(player -> rover(player).setOrderedToSit(true));
                 run("tp @e[type=rover:rover] 30.5 -60 4.0 150 0", "setblock 32 -60 4 jukebox");
                 wait = 10;
             }
-            case 19 -> {
+            case 20 -> {
                 // At night, to see the eyes and the lidar glow on the screenshot.
                 run("time set midnight", "item replace block 32 -60 4 container.0 with music_disc_cat");
                 wait = 25;
             }
-            case 20 -> {
+            case 21 -> {
                 check(clientRover().getMotion() == RoverMotion.DANCE, "dances to music, got " + clientRover().getMotion());
+                onServer(player -> check(lightsAround(player) == 1, "shines while dancing"));
                 SmokePlatform.screenshot(client, "4-dance.png");
                 wait = 5;
             }
-            case 21 -> {
+            case 22 -> {
                 run("kill @e[type=rover:rover]");
                 wait = 3;
             }
-            case 22 -> {
+            case 23 -> {
                 onServer(player -> check(diamondsAround(player) == 7, "drops the cargo exactly once"));
+                onServer(player -> check(lightsAround(player) == 0, "the light is gone with the rover"));
                 run("tp @a 60.5 -60 0.5 0 40", "setblock 62 -60 0 crafting_table");
                 wait = 30;
             }
-            case 23 -> {
+            case 24 -> {
                 onServer(RoverSmoke::craftAndPlace);
                 wait = 10;
             }
-            case 24 -> {
+            case 25 -> {
                 SmokePlatform.screenshot(client, "5-placed.png");
+                onServer(player -> check(lightsAround(player) == 1, "a placed rover shines"));
+                run("execute in minecraft:the_nether run tp @e[type=rover:rover] 0.5 100 0.5");
+                wait = 10;
+            }
+            case 26 -> {
+                onServer(player -> check(lightsAround(player) == 0, "takes the light to another dimension"));
                 wait = 5;
             }
             default -> {
@@ -255,6 +278,12 @@ public final class RoverSmoke {
     private static int diamondsAround(ServerPlayer player) {
         return player.level().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(player.position(), 40, 40, 40)).stream()
                 .filter(item -> item.getItem().is(Items.DIAMOND)).mapToInt(item -> item.getItem().getCount()).sum();
+    }
+
+    private static long lightsAround(ServerPlayer player) {
+        BlockPos center = player.blockPosition();
+        return BlockPos.betweenClosedStream(center.offset(-24, -4, -24), center.offset(24, 8, 24))
+                .filter(pos -> player.level().getBlockState(pos).is(Blocks.LIGHT)).count();
     }
 
     private static void check(boolean condition, String what) {

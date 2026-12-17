@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "rover",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "rover": {
+      "textures": ["textures/items/rover"]
+    },
+    "rover_spawn_egg": {
+      "textures": ["textures/items/rover_spawn_egg"]
+    }
+  }
+}

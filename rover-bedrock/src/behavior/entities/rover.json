@@ -1,0 +1,351 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "rover:rover",
+      "spawn_category": "creature",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "rover:sitting": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        },
+        "rover:trunk_open": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        },
+        "rover:dancing": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        },
+        "rover:garland": {
+          "type": "bool",
+          "client_sync": true,
+          "default": false
+        }
+      }
+    },
+    "component_groups": {
+      "rover:wild": {
+        "minecraft:tameable": {
+          "probability": 0.33,
+          "tame_items": [
+            "iron_ingot"
+          ],
+          "tame_event": {
+            "event": "rover:on_tame",
+            "target": "self"
+          }
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 0.8
+        }
+      },
+      "rover:tamed": {
+        "minecraft:is_tamed": {},
+        "minecraft:inventory": {
+          "container_type": "minecart_chest",
+          "inventory_size": 27,
+          "restrict_to_owner": true,
+          "can_be_siphoned_from": false
+        }
+      },
+      "rover:driving": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 4,
+          "speed_multiplier": 1.0,
+          "start_distance": 6,
+          "stop_distance": 2.5
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 5,
+          "speed_multiplier": 0.8
+        }
+      },
+      "rover:can_sit": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_owner",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_sneak_held",
+                          "subject": "other",
+                          "value": true
+                        },
+                        {
+                          "test": "is_sneaking",
+                          "subject": "other",
+                          "value": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "event": "rover:sit",
+                "target": "self"
+              },
+              "interact_text": "action.interact.rover.stay",
+              "swing": true
+            },
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_owner",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "test": "is_sneak_held",
+                      "subject": "other",
+                      "value": false
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "value": "iron_ingot"
+                    },
+                    {
+                      "test": "is_missing_health"
+                    }
+                  ]
+                }
+              },
+              "interact_text": "action.interact.repair",
+              "health_amount": 10,
+              "use_item": true,
+              "play_sounds": "irongolem.repair",
+              "swing": true
+            }
+          ]
+        }
+      },
+      "rover:can_go": {
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_owner",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "any_of": [
+                        {
+                          "test": "is_sneak_held",
+                          "subject": "other",
+                          "value": true
+                        },
+                        {
+                          "test": "is_sneaking",
+                          "subject": "other",
+                          "value": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "event": "rover:follow",
+                "target": "self"
+              },
+              "interact_text": "action.interact.rover.follow",
+              "swing": true
+            },
+            {
+              "on_interact": {
+                "filters": {
+                  "all_of": [
+                    {
+                      "test": "is_owner",
+                      "subject": "other",
+                      "value": true
+                    },
+                    {
+                      "test": "is_sneak_held",
+                      "subject": "other",
+                      "value": false
+                    },
+                    {
+                      "test": "has_equipment",
+                      "subject": "other",
+                      "domain": "hand",
+                      "value": "iron_ingot"
+                    },
+                    {
+                      "test": "is_missing_health"
+                    }
+                  ]
+                }
+              },
+              "interact_text": "action.interact.repair",
+              "health_amount": 10,
+              "use_item": true,
+              "play_sounds": "irongolem.repair",
+              "swing": true
+            }
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "rover",
+          "mob"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.95,
+        "height": 0.95
+      },
+      "minecraft:health": {
+        "value": 30,
+        "max": 30
+      },
+      "minecraft:movement": {
+        "value": 0.3
+      },
+      "minecraft:underwater_movement": {
+        "value": 0.1
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_air": true,
+        "breathes_water": true
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "on_damage": {
+              "filters": {
+                "test": "is_family",
+                "subject": "other",
+                "value": "player"
+              }
+            },
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:persistent": {},
+      "minecraft:nameable": {},
+      "minecraft:leashable": {},
+      "minecraft:loot": {
+        "table": "loot_tables/entities/rover.json"
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.panic": {
+        "priority": 1,
+        "speed_multiplier": 1.5
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 6,
+        "look_distance": 8,
+        "probability": 0.02
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 7
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": [
+            "rover:wild"
+          ]
+        }
+      },
+      "rover:on_tame": {
+        "remove": {
+          "component_groups": [
+            "rover:wild"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "rover:tamed",
+            "rover:driving",
+            "rover:can_sit"
+          ]
+        }
+      },
+      "rover:sit": {
+        "remove": {
+          "component_groups": [
+            "rover:driving",
+            "rover:can_sit"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "rover:can_go"
+          ]
+        },
+        "set_property": {
+          "rover:sitting": true
+        }
+      },
+      "rover:follow": {
+        "remove": {
+          "component_groups": [
+            "rover:can_go"
+          ]
+        },
+        "add": {
+          "component_groups": [
+            "rover:driving",
+            "rover:can_sit"
+          ]
+        },
+        "set_property": {
+          "rover:sitting": false
+        }
+      },
+      "rover:stop_driving": {
+        "remove": {
+          "component_groups": [
+            "rover:driving"
+          ]
+        }
+      },
+      "rover:resume_driving": {
+        "add": {
+          "component_groups": [
+            "rover:driving"
+          ]
+        }
+      }
+    }
+  }
+}

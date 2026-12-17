@@ -1,0 +1,99 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.awt.Image
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+// Add-on for Bedrock (phones, consoles, Windows): ./gradlew :rover-bedrock:build
+// It does not depend on -Pmc. The model, animations and textures are the same files the Java mod uses.
+plugins {
+    id 'base'
+    id 'net.darkhax.curseforgegradle'
+}
+
+version = rootProject.mod_version
+
+def model = rootProject.file('model')
+def art = rootProject.file('rover-common/src/main/resources/assets/rover/textures')
+def icon = rootProject.file('docs/icon.png')
+def generated = layout.buildDirectory.dir('generated')
+
+def generateResources = tasks.register('generateResources') {
+    inputs.dir model
+    inputs.dir art
+    inputs.file icon
+    outputs.dir generated
+    doLast {
+        def out = generated.get().asFile
+        delete out
+        def animations = new JsonSlurper().parse(new File(model, 'rover.animation.json'))
+        // Same as RoverMotion.walkPlaybackSpeed: one wheel turn a second, 0.962 blocks long at scale 0.7.
+        animations.animations['animation.yandex_rover.walk'].anim_time_update =
+                'query.anim_time + query.delta_time * math.clamp(query.ground_speed / 0.962, 0.5, 3.0)'
+        new File(out, 'animations').mkdirs()
+        new File(out, 'animations/rover.animation.json').text = JsonOutput.toJson(animations)
+
+        // Bedrock has no separate glowmask: the lower the alpha, the more a pixel glows. Zero could be cut out.
+        new File(out, 'textures/entity').mkdirs()
+        ['rover', 'rover_garland'].each { name ->
+            def base = ImageIO.read(new File(art, "entity/${name}.png"))
+            def glow = ImageIO.read(new File(art, "entity/${name}_glowmask.png"))
+            def merged = new BufferedImage(base.width, base.height, BufferedImage.TYPE_INT_ARGB)
+            for (int y = 0; y < base.height; y++) {
+                for (int x = 0; x < base.width; x++) {
+                    int light = glow.getRGB(x, y)
+                    merged.setRGB(x, y, (light >>> 24) > 0 ? (10 << 24) | (light & 0xFFFFFF) : base.getRGB(x, y))
+                }
+            }
+            ImageIO.write(merged, 'png', new File(out, "textures/entity/${name}.png"))
+        }
+
+        def packIcon = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB)
+        def graphics = packIcon.createGraphics()
+        graphics.drawImage(ImageIO.read(icon).getScaledInstance(256, 256, Image.SCALE_AREA_AVERAGING), 0, 0, null)
+        graphics.dispose()
+        ImageIO.write(packIcon, 'png', new File(out, 'pack_icon.png'))
+    }
+}
+
+def addon = tasks.register('addon', Zip) {
+    archiveFileName = "ya.rover-bedrock-${project.version}.mcaddon"
+    destinationDirectory = layout.buildDirectory.dir('libs')
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    def numbers = project.version.toString().replace('.', ', ')
+    ['behavior', 'resources'].each { pack ->
+        into("rover_${pack}") {
+            from("src/${pack}") {
+                filesMatching('manifest.json') {
+                    filter { line -> line.replace('"@version@"', "[${numbers}]") }
+                }
+                filesMatching('texts/*.lang') {
+                    filter { line -> line.replace('@version@', project.version.toString()) }
+                }
+            }
+            from(generateResources) { include 'pack_icon.png' }
+        }
+    }
+    into('rover_resources') {
+        from(generateResources) { exclude 'pack_icon.png' }
+        into('models/entity') { from(model) { include '*.geo.json' } }
+        into('textures/items') { from("${art}/item") }
+    }
+}
+
+tasks.named('assemble') { dependsOn addon }
+
+// Used by .github/workflows/build.yml. -PcurseforgeDryRun prints the request instead.
+tasks.register('curseforge', net.darkhax.curseforgegradle.TaskPublishCurseForge) {
+    dependsOn addon
+    disableVersionDetection() // looks for Java mod loaders
+    apiToken = providers.environmentVariable('CURSEFORGE_TOKEN').getOrElse('')
+    debugMode = providers.gradleProperty('curseforgeDryRun').isPresent()
+    def file = upload(rootProject.curseforge_project, addon)
+    file.displayName = "Ya.Rover ${project.version}"
+    file.releaseType = 'beta'
+    file.changelogType = 'markdown'
+    file.changelog = "[What is new](https://github.com/BigTows/ya.rover-minecraft/releases/tag/v${project.version})"
+    file.addGameVersion(rootProject.curseforge_game_version)
+}
