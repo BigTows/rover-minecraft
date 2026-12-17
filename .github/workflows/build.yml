@@ -51,13 +51,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
-          versions="$(sed -n 's/^curseforge_game_versions=//p' gradle.properties)"
+          versions="$(sed -n 's/^curseforge_\(legacy_\)\{0,1\}game_versions=//p' gradle.properties | paste -sd, -)"
           curl --fail-with-body -sS -H "X-Api-Token: $CURSEFORGE_TOKEN" \
             https://minecraft-bedrock.curseforge.com/api/game/versions -o versions.json || { cat versions.json; exit 1; }
           unknown="$(jq -r --arg v "$versions" '($v | split(",")) - map(.name) | join(", ")' versions.json)"
           if [ -z "$versions" ] || [ -n "$unknown" ]; then
             echo "CurseForge does not know these game versions: $unknown. It knows:"
-            jq -r '.[].name' versions.json | sort -uV | tail -60
+            jq -r '.[].name' versions.json | sort -uV
             exit 1
           fi
         env:
@@ -122,7 +122,7 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :rover-bedrock:curseforge
+      - run: ./gradlew :rover-bedrock:curseforge :rover-bedrock:curseforgeLegacy
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
 

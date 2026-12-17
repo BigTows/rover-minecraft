@@ -21,6 +21,7 @@ Both are also attached to every [GitHub release](https://github.com/BigTows/ya.r
 | Java 26.3, 26.2, 1.21.11, 1.21.1 | Fabric, NeoForge |
 | Java 1.20.1 | Fabric, Forge |
 | Bedrock 26.30 and newer | Add-on, in testing |
+| Bedrock 1.21.0 | Separate add-on with `1.21.0` in the file name, not tested in game yet |
 
 > Unofficial fan project. Not affiliated with, endorsed by or sponsored by Yandex. The Yandex name and logo belong to their owner and are not covered by this project's license.
 
